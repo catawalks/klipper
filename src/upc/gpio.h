@@ -7,9 +7,9 @@
 // Pin numbering (names are declared in gpio.c):
 //   0..63    xena0..xena63      XENA input pins (endstops, sensors)
 //   65..96   pwm1..pwm32        dec_pwm blocks (static level or hard PWM)
-//   100..104 smot_step0..4      hardware stepper engine: one pulse per step
-//   105..109 smot_dir0..4       engine direction bit
-//   110..114 smot_en0..4        engine driver-disable bit (1 = disabled)
+//   100..105 smot_step0..5      hardware stepper engine: one pulse per step
+//   106..111 smot_dir0..5       engine direction bit
+//   112..117 smot_en0..5        engine driver-disable bit (1 = disabled)
 //   120..127 adc0..adc7         dec_adc mux select (0 nozzle, 1 bed)
 //   128..159 dsens0..dsens31    dec_sensor +0x210 status bits (dsens8 = LV
 //                               bed-levelling sensor)
@@ -19,7 +19,7 @@
 enum {
     PIN_XENA_BASE = 0, PIN_XENA_COUNT = 64,
     PIN_PWM_BASE = 64, PIN_PWM_FIRST = 65, PIN_PWM_COUNT = 32,
-    PIN_STEP_BASE = 100, PIN_DIR_BASE = 105, PIN_EN_BASE = 110,
+    PIN_STEP_BASE = 100, PIN_DIR_BASE = 106, PIN_EN_BASE = 112,
     PIN_ADC_BASE = 120, PIN_ADC_COUNT = 8,
     PIN_DSENS_BASE = 128, PIN_DSENS_COUNT = 32,
     PIN_GPIOBLK_BASE = 256, PIN_GPIOBLK_COUNT = 256,

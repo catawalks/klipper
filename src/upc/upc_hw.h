@@ -68,8 +68,11 @@
 // ---------------------------------------------------------------------
 // "Gogin" hardware stepper pulse engines, 200 MHz timebase
 // engine 0 = X, 1 = Y, 2 = Z, 3 = E, 4 = C (cartridge, unused on DP200?)
+// engine 5 = the second X carriage of the 3DWOX 2X (recorded on a stock
+// 2X, 2026-11-28: step, direction and enable on GPIO 54, 55 and 56). An
+// engine is only touched once a pin of it is set up.
 // ---------------------------------------------------------------------
-#define SMOT_COUNT          5
+#define SMOT_COUNT          6
 #define SMOT_BASE(n)        (0xf8150000u + 0x1000u * (n))
 #define SMOT_BLOCK_EN       0x00  // stock 1; power-on 0 = no output at all
 #define SMOT_ABORT          0x04  // write 0x100 to stop a running move
