@@ -179,14 +179,18 @@ gpio_pwm_write(struct gpio_pwm g, uint32_t val)
 // (3) and for the cartridge feed engine (4), whose direction changes two
 // bits (recorded on a stock 1X while it fed and retracted, 2026-11-21).
 // With the axis value on engine 3 the extruder's driver counted steps
-// but the motor did not turn.
+// but the motor did not turn. The 7X and 5X swap the two engines
+// (CONFIG_UPC_X7_ENGINES).
+#define SMOT_EXTRUDER (CONFIG_UPC_X7_ENGINES ? 4 : 3)
+#define SMOT_FEED (CONFIG_UPC_X7_ENGINES ? 3 : 4)
+
 static uint32_t
 smot_ctrl_value(uint8_t n, uint8_t dir)
 {
     if (CONFIG_UPC_GPIO_BLOCK) {
-        if (n == 3)
+        if (n == SMOT_EXTRUDER)
             return dir ? 0x33034 : 0x33024;
-        if (n == 4)
+        if (n == SMOT_FEED)
             return dir ? 0x30334 : 0x30224;
     }
     return SMOT_CTRL_STOCK | (dir ? SMOT_CTRL_DIR : 0);

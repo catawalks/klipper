@@ -119,6 +119,16 @@ config UPC_GPIO_BLOCK
       adds input pins gpio0..gpio255 (the Linux GPIO numbers: bank * 32
       + bit). They are only read, never configured.
 
+config UPC_X7_ENGINES
+    bool "Extruder on engine 4, feed on engine 3 (3DWOX 7X, 5X)"
+    depends on UPC_GPIO_BLOCK && UPC_CORE_FM
+    default n
+    help
+      The extruder and the cartridge feed engines need their own
+      control values (see smot_ctrl_value). The 1X and 2X drive the
+      extruder with engine 3 and the feed with engine 4; the 7X and 5X
+      the other way round (read from the stock 7X motion program).
+
 config UPC_ADC_SETTLE_US
     int "Wait after selecting an ADC input before reading (microseconds)"
     depends on UPC_CORE_IO
