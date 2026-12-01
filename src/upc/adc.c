@@ -55,11 +55,17 @@ adc_select(uint8_t sel)
 struct gpio_adc
 gpio_adc_setup(uint32_t pin)
 {
-    if (pin < PIN_ADC_BASE || pin >= PIN_ADC_BASE + PIN_ADC_COUNT)
+    uint8_t sel;
+    if (pin >= PIN_ADC_BASE && pin < PIN_ADC_BASE + PIN_ADC_COUNT)
+        sel = pin - PIN_ADC_BASE;
+    else if (pin >= PIN_ADC_HI_BASE
+             && pin < PIN_ADC_HI_BASE + PIN_ADC_HI_COUNT)
+        sel = PIN_ADC_COUNT + pin - PIN_ADC_HI_BASE;
+    else
         shutdown("Not a valid ADC pin");
     if (!adc_inited)
         adc_hw_init();
-    return (struct gpio_adc){ .sel = pin - PIN_ADC_BASE };
+    return (struct gpio_adc){ .sel = sel };
 }
 
 // Try to sample a value. Returns zero if sample ready, otherwise

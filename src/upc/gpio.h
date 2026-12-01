@@ -13,6 +13,7 @@
 //   120..127 adc0..adc7         dec_adc mux select (0 nozzle, 1 bed)
 //   128..159 dsens0..dsens31    dec_sensor +0x210 status bits (dsens8 = LV
 //                               bed-levelling sensor)
+//   160..167 adc8..adc15        dec_adc mux select, inputs 8 to 15
 //   256..511 gpio0..gpio255     SoC GPIO block lines (CONFIG_UPC_GPIO_BLOCK,
 //                               88PA6270 boards: 3DWOX 1X, 2X); outputs
 //                               only where the board already has them so
@@ -22,6 +23,7 @@ enum {
     PIN_STEP_BASE = 100, PIN_DIR_BASE = 106, PIN_EN_BASE = 112,
     PIN_ADC_BASE = 120, PIN_ADC_COUNT = 8,
     PIN_DSENS_BASE = 128, PIN_DSENS_COUNT = 32,
+    PIN_ADC_HI_BASE = 160, PIN_ADC_HI_COUNT = 8,
     PIN_GPIOBLK_BASE = 256, PIN_GPIOBLK_COUNT = 256,
 };
 
