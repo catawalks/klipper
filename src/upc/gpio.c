@@ -31,6 +31,8 @@ DECL_ENUMERATION_RANGE("pin", "adc8", PIN_ADC_HI_BASE, PIN_ADC_HI_COUNT);
 DECL_ENUMERATION_RANGE("pin", "dsens0", PIN_DSENS_BASE, PIN_DSENS_COUNT);
 #if CONFIG_UPC_GPIO_BLOCK
 DECL_ENUMERATION_RANGE("pin", "gpio0", PIN_GPIOBLK_BASE, PIN_GPIOBLK_COUNT);
+DECL_ENUMERATION_RANGE("pin", "smot_dir_e0", PIN_DIR_E_BASE, SMOT_COUNT);
+DECL_ENUMERATION_RANGE("pin", "smot_dir_f0", PIN_DIR_F_BASE, SMOT_COUNT);
 #endif
 
 static uint8_t step_level[SMOT_COUNT], step_idle[SMOT_COUNT];
@@ -180,18 +182,28 @@ gpio_pwm_write(struct gpio_pwm g, uint32_t val)
 // (3) and for the cartridge feed engine (4), whose direction changes two
 // bits (recorded on a stock 1X while it fed and retracted, 2026-11-21).
 // With the axis value on engine 3 the extruder's driver counted steps
-// but the motor did not turn. The 7X and 5X swap the two engines
-// (CONFIG_UPC_X7_ENGINES).
-#define SMOT_EXTRUDER (CONFIG_UPC_X7_ENGINES ? 4 : 3)
-#define SMOT_FEED (CONFIG_UPC_X7_ENGINES ? 3 : 4)
+// but the motor did not turn.
+//
+// Which engine is which depends on the printer: the 1X and 2X have the
+// extruder on engine 3 and the feed on engine 4, the 7X and 5X the other
+// way round. The direction pin's name tells: smot_dirN is an axis engine
+// (on engines 3 and 4 the 1X's extruder and feed), smot_dir_eN gives
+// engine N the extruder value and smot_dir_fN the feed value.
+enum { SMOT_KIND_BY_NUMBER, SMOT_KIND_EXTRUDER, SMOT_KIND_FEED };
+static uint8_t smot_kind[SMOT_COUNT];
 
 static uint32_t
 smot_ctrl_value(uint8_t n, uint8_t dir)
 {
     if (CONFIG_UPC_GPIO_BLOCK) {
-        if (n == SMOT_EXTRUDER)
+        uint8_t kind = smot_kind[n];
+        if (kind == SMOT_KIND_BY_NUMBER && n == 3)
+            kind = SMOT_KIND_EXTRUDER;
+        else if (kind == SMOT_KIND_BY_NUMBER && n == 4)
+            kind = SMOT_KIND_FEED;
+        if (kind == SMOT_KIND_EXTRUDER)
             return dir ? 0x33034 : 0x33024;
-        if (n == SMOT_FEED)
+        if (kind == SMOT_KIND_FEED)
             return dir ? 0x30334 : 0x30224;
     }
     return SMOT_CTRL_STOCK | (dir ? SMOT_CTRL_DIR : 0);
@@ -222,7 +234,11 @@ smot_claim(uint8_t n)
     reg_write(b + SMOT_CLEAR, SMOT_DONE_BIT);
     reg_write(b + SMOT_ENABLE, 1);
     reg_write(b + SMOT_PERIOD, CONFIG_UPC_STEP_HALF_TICKS);
-    reg_write(b + SMOT_CTRL, smot_ctrl_value(n, dir_level[n]));
+    // 88PA6270 boards: the control value depends on the engine's kind,
+    // which only its direction pin tells. That pin's setup writes it
+    // (gpio_out_setup), before any step; no other value goes out first.
+    if (!CONFIG_UPC_GPIO_BLOCK)
+        reg_write(b + SMOT_CTRL, smot_ctrl_value(n, dir_level[n]));
 }
 
 // A pulse requested while the engine still reports busy (+0x64 bit 8)
@@ -460,6 +476,16 @@ gpioblk_level(uint32_t pin)
 struct gpio_out
 gpio_out_setup(uint32_t pin, uint8_t val)
 {
+    if (CONFIG_UPC_GPIO_BLOCK && pin_in(pin, PIN_DIR_E_BASE, 2 * SMOT_COUNT)) {
+        // A direction pin that names its engine's kind: note the kind
+        // and carry on as the engine's plain direction pin
+        uint8_t n = (pin - PIN_DIR_E_BASE) % SMOT_COUNT;
+        smot_kind[n] = (pin < PIN_DIR_F_BASE
+                        ? SMOT_KIND_EXTRUDER : SMOT_KIND_FEED);
+        pin = PIN_DIR_BASE + n;
+    } else if (pin_in(pin, PIN_DIR_BASE, SMOT_COUNT)) {
+        smot_kind[pin - PIN_DIR_BASE] = SMOT_KIND_BY_NUMBER;
+    }
     struct gpio_out g = { .pin = pin };
     if (pin >= PIN_GPIOBLK_BASE) {
         if (!CONFIG_UPC_GPIO_BLOCK

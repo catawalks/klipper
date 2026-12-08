@@ -14,6 +14,9 @@
 //   128..159 dsens0..dsens31    dec_sensor +0x210 status bits (dsens8 = LV
 //                               bed-levelling sensor)
 //   160..167 adc8..adc15        dec_adc mux select, inputs 8 to 15
+//   170..175 smot_dir_e0..5     as smot_dirN, engine N with the extruder's
+//   176..181 smot_dir_f0..5     or the cartridge feed's control value
+//                               (CONFIG_UPC_GPIO_BLOCK; see gpio.c)
 //   256..511 gpio0..gpio255     SoC GPIO block lines (CONFIG_UPC_GPIO_BLOCK,
 //                               88PA6270 boards: 3DWOX 1X, 2X); outputs
 //                               only where the board already has them so
@@ -24,6 +27,7 @@ enum {
     PIN_ADC_BASE = 120, PIN_ADC_COUNT = 8,
     PIN_DSENS_BASE = 128, PIN_DSENS_COUNT = 32,
     PIN_ADC_HI_BASE = 160, PIN_ADC_HI_COUNT = 8,
+    PIN_DIR_E_BASE = 170, PIN_DIR_F_BASE = 176,
     PIN_GPIOBLK_BASE = 256, PIN_GPIOBLK_COUNT = 256,
 };
 
