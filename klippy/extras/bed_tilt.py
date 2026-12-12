@@ -21,6 +21,10 @@ class BedTilt:
         # Register move transform with g-code class
         gcode_move = self.printer.load_object(config, 'gcode_move')
         gcode_move.set_move_transform(self)
+        # Register SET_BED_TILT command
+        gcode = self.printer.lookup_object('gcode')
+        gcode.register_command('SET_BED_TILT', self.cmd_SET_BED_TILT,
+                               desc=self.cmd_SET_BED_TILT_help)
     def handle_connect(self):
         self.toolhead = self.printer.lookup_object('toolhead')
     def get_position(self):
@@ -42,6 +46,18 @@ class BedTilt:
         configfile.set('bed_tilt', 'x_adjust', "%.6f" % (x_adjust,))
         configfile.set('bed_tilt', 'y_adjust', "%.6f" % (y_adjust,))
         configfile.set('bed_tilt', 'z_adjust', "%.6f" % (z_adjust,))
+    def get_status(self, eventtime):
+        return {'x_adjust': self.x_adjust, 'y_adjust': self.y_adjust,
+                'z_adjust': self.z_adjust}
+    cmd_SET_BED_TILT_help = "Set the bed tilt for the current session"
+    def cmd_SET_BED_TILT(self, gcmd):
+        self.x_adjust = gcmd.get_float('X_ADJUST', self.x_adjust)
+        self.y_adjust = gcmd.get_float('Y_ADJUST', self.y_adjust)
+        self.z_adjust = gcmd.get_float('Z_ADJUST', self.z_adjust)
+        gcode_move = self.printer.lookup_object('gcode_move')
+        gcode_move.reset_last_position()
+        gcmd.respond_info("x_adjust: %.6f y_adjust: %.6f z_adjust: %.6f"
+                          % (self.x_adjust, self.y_adjust, self.z_adjust))
 
 # Helper script to calibrate the bed tilt
 class BedTiltCalibrate:

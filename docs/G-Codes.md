@@ -254,6 +254,14 @@ command above for details on the additional commands available while this tool
 is active. The optional `HORIZONTAL_MOVE_Z` value overrides the
 `horizontal_move_z` option specified in the config file.
 
+#### SET_BED_TILT
+`SET_BED_TILT [X_ADJUST=<value>] [Y_ADJUST=<value>] [Z_ADJUST=<value>]`:
+Set the bed tilt adjustments for the current session. The values have
+the same meaning as the `x_adjust`, `y_adjust` and `z_adjust` config
+options; a value that is not given is left unchanged. The config file
+is not updated. This is useful in macros that measure the bed in their
+own way.
+
 ### [bltouch]
 
 The following command is available when a
